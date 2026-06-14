@@ -1,0 +1,425 @@
+<!doctype html>
+<html lang="id" class="h-full">
+ <head><script src="/_sdk/telemetry_sdk.js"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Platform pembelajaran interaktif aksara Sunda dengan roadmap 7 hari lengkap dari nol sampai bisa">
+  <meta name="keywords" content="aksara sunda, pembelajaran, interaktif, sunda, belajar">
+  <meta name="author" content="Canva Code">
+  <meta property="og:title" content="Belajar Aksara Sunda - Roadmap 7 Hari">
+  <meta property="og:description" content="Belajar aksara Sunda dengan cara yang menyenangkan dan terstruktur">
+  <meta property="og:type" content="website">
+  <title>Belajar Aksara Sunda - Roadmap 7 Hari Interaktif</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&amp;family=Source+Sans+3:wght@300;400;600;700&amp;display=swap" rel="stylesheet">
+  <style>
+    .font-heading { font-family: 'Playfair Display', serif; }
+    .font-body { font-family: 'Source Sans 3', sans-serif; }
+    .aksara-char { font-size: 2.5rem; line-height: 1.2; }
+    .card-glow { box-shadow: 0 0 30px rgba(34, 139, 34, 0.1); }
+    .day-card:hover { transform: translateY(-4px); }
+    .day-card { transition: all 0.3s ease; }
+    .progress-ring { transition: stroke-dashoffset 0.5s ease; }
+    .fade-in { animation: fadeIn 0.5s ease forwards; opacity: 0; }
+    @keyframes fadeIn { to { opacity: 1; } }
+    .slide-up { animation: slideUp 0.4s ease forwards; }
+    @keyframes slideUp { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+    .quiz-option:hover { transform: scale(1.02); }
+    .quiz-option { transition: all 0.2s ease; }
+    .correct { background: #dcfce7 !important; border-color: #16a34a !important; }
+    .incorrect { background: #fee2e2 !important; border-color: #dc2626 !important; }
+    .tab-active { border-bottom: 3px solid #166534; color: #166534; }
+  </style>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            forest: { 50: '#f0fdf4', 100: '#dcfce7', 200: '#bbf7d0', 600: '#16a34a', 700: '#15803d', 800: '#166534', 900: '#14532d' },
+            bark: { 50: '#faf8f5', 100: '#f5f0e8', 200: '#e8dcc8', 600: '#8b6914', 700: '#6b4f10', 800: '#4a3508', 900: '#2d2005' }
+          }
+        }
+      }
+    }
+  </script>
+  <style>body { box-sizing: border-box; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+  <script src="/_sdk/element_sdk.js" type="text/javascript"></script>
+ </head>
+ <body class="h-full font-body bg-bark-50 text-bark-900 overflow-auto">
+  <div id="app" class="w-full h-full">
+   <!-- Header -->
+   <header class="bg-forest-800 text-white py-6 px-4 relative overflow-hidden">
+    <div class="absolute inset-0 opacity-10">
+     <svg width="100%" height="100%"><pattern id="p" width="40" height="40" patternunits="userSpaceOnUse">
+       <circle cx="20" cy="20" r="2" fill="white" />
+      </pattern><rect fill="url(#p)" width="100%" height="100%" />
+     </svg>
+    </div>
+    <div class="max-w-4xl mx-auto relative z-10 text-center">
+     <h1 id="main-title" class="font-heading text-3xl md:text-4xl font-900 mb-2">Belajar Aksara Sunda</h1>
+     <p id="subtitle" class="text-forest-200 text-lg">Roadmap 7 Hari — Dari Nol Sampai Bisa</p>
+     <div class="mt-4 flex items-center justify-center gap-3">
+      <div class="bg-forest-700 rounded-full px-4 py-1 text-sm flex items-center gap-2">
+       <i data-lucide="trophy" style="width:16px;height:16px;"></i> <span id="progress-text">0/7 Hari Selesai</span>
+      </div>
+     </div>
+    </div>
+   </header><!-- Navigation Tabs -->
+   <nav class="bg-white border-b border-bark-200 sticky top-0 z-20">
+    <div class="max-w-4xl mx-auto flex">
+     <button onclick="showView('roadmap')" id="tab-roadmap" class="px-6 py-3 font-600 text-sm tab-active">Roadmap</button> <button onclick="showView('learn')" id="tab-learn" class="px-6 py-3 font-600 text-sm text-bark-600">Materi</button> <button onclick="showView('quiz')" id="tab-quiz" class="px-6 py-3 font-600 text-sm text-bark-600">Kuis</button>
+    </div>
+   </nav><!-- Roadmap View -->
+   <main id="view-roadmap" class="max-w-4xl mx-auto p-4 md:p-6">
+    <div class="grid gap-4" id="roadmap-grid"></div>
+   </main><!-- Learn View -->
+   <main id="view-learn" class="max-w-4xl mx-auto p-4 md:p-6 hidden">
+    <div id="learn-content"></div>
+   </main><!-- Quiz View -->
+   <main id="view-quiz" class="max-w-4xl mx-auto p-4 md:p-6 hidden">
+    <div id="quiz-content"></div>
+   </main><!-- Toast -->
+   <div id="toast" class="fixed bottom-6 right-6 bg-forest-800 text-white px-5 py-3 rounded-xl shadow-lg hidden z-50 slide-up font-600"></div>
+  </div>
+  <script>
+// ===== DATA =====
+const DAYS = [
+  {
+    day: 1,
+    title: "Mengenal Aksara Swara (Vokal)",
+    desc: "Belajar 7 aksara vokal dasar Sunda: a, i, u, é, o, e, eu",
+    project: "Tulis namamu menggunakan aksara swara",
+    chars: [
+      { sunda: "ᮃ", latin: "a" }, { sunda: "ᮄ", latin: "i" }, { sunda: "ᮅ", latin: "u" },
+      { sunda: "ᮈ", latin: "é" }, { sunda: "ᮇ", latin: "o" }, { sunda: "ᮆ", latin: "e" }, { sunda: "ᮉ", latin: "eu" }
+    ],
+    quiz: [
+      { q: "Aksara Sunda untuk huruf 'a' adalah?", options: ["ᮃ","ᮄ","ᮅ","ᮇ"], answer: 0 },
+      { q: "Apa bunyi dari aksara 'ᮄ'?", options: ["a","u","i","o"], answer: 2 },
+      { q: "Aksara 'ᮅ' dibaca?", options: ["é","u","e","eu"], answer: 1 }
+    ]
+  },
+  {
+    day: 2,
+    title: "Aksara Ngalagena (Konsonan) Bagian 1",
+    desc: "Belajar 7 konsonan pertama: ka, ga, nga, ca, ja, nya, ta",
+    project: "Salin 3 kata sederhana menggunakan aksara hari ini",
+    chars: [
+      { sunda: "ᮊ", latin: "ka" }, { sunda: "ᮌ", latin: "ga" }, { sunda: "ᮍ", latin: "nga" },
+      { sunda: "ᮎ", latin: "ca" }, { sunda: "ᮏ", latin: "ja" }, { sunda: "ᮑ", latin: "nya" }, { sunda: "ᮒ", latin: "ta" }
+    ],
+    quiz: [
+      { q: "Aksara 'ᮊ' dibaca?", options: ["ga","ka","nga","ca"], answer: 1 },
+      { q: "Mana aksara untuk 'ga'?", options: ["ᮊ","ᮌ","ᮍ","ᮎ"], answer: 1 },
+      { q: "Aksara 'ᮑ' adalah?", options: ["ja","ta","nya","nga"], answer: 2 }
+    ]
+  },
+  {
+    day: 3,
+    title: "Aksara Ngalagena Bagian 2",
+    desc: "Belajar 7 konsonan berikutnya: da, na, pa, ba, ma, ya, ra",
+    project: "Tulis nama kota atau desa asalmu",
+    chars: [
+      { sunda: "ᮓ", latin: "da" }, { sunda: "ᮔ", latin: "na" }, { sunda: "ᮕ", latin: "pa" },
+      { sunda: "ᮘ", latin: "ba" }, { sunda: "ᮙ", latin: "ma" }, { sunda: "ᮚ", latin: "ya" }, { sunda: "ᮛ", latin: "ra" }
+    ],
+    quiz: [
+      { q: "Aksara 'ᮕ' dibaca?", options: ["ba","pa","da","ma"], answer: 1 },
+      { q: "Mana aksara untuk 'ra'?", options: ["ᮚ","ᮛ","ᮙ","ᮘ"], answer: 1 },
+      { q: "Aksara 'ᮙ' adalah?", options: ["ya","ra","ma","na"], answer: 2 }
+    ]
+  },
+  {
+    day: 4,
+    title: "Aksara Ngalagena Bagian 3 + Rarangkén",
+    desc: "Belajar: la, wa, sa, ha + tanda baca (rarangkén) panghulu, pamepet",
+    project: "Tulis satu kalimat pendek dengan rarangkén",
+    chars: [
+      { sunda: "ᮜ", latin: "la" }, { sunda: "ᮝ", latin: "wa" }, { sunda: "ᮞ", latin: "sa" },
+      { sunda: "ᮠ", latin: "ha" }, { sunda: "ᮤ", latin: "-i (panghulu)" }, { sunda: "ᮨ", latin: "-e (pamepet)" }
+    ],
+    quiz: [
+      { q: "Aksara 'ᮜ' dibaca?", options: ["wa","la","sa","ha"], answer: 1 },
+      { q: "Rarangkén panghulu memberi bunyi?", options: ["-u","-a","-i","-o"], answer: 2 },
+      { q: "Aksara 'ᮞ' adalah?", options: ["ha","wa","la","sa"], answer: 3 }
+    ]
+  },
+  {
+    day: 5,
+    title: "Rarangkén Lengkap",
+    desc: "Pelajari semua rarangkén: panyuku, panolong, panéléng, panyecek, pangwisad",
+    project: "Tulis 5 kata yang mengandung rarangkén berbeda",
+    chars: [
+      { sunda: "ᮥ", latin: "-u (panyuku)" }, { sunda: "ᮧ", latin: "-o (panolong)" },
+      { sunda: "ᮦ", latin: "-é (panéléng)" }, { sunda: "ᮩ", latin: "-eu (paneuleung)" },
+      { sunda: "ᮀ", latin: "-ng (panyecek)" }, { sunda: "ᮁ", latin: "-r (pangwisad)" }
+    ],
+    quiz: [
+      { q: "Rarangkén panyuku memberi bunyi?", options: ["-o","-u","-e","-i"], answer: 1 },
+      { q: "Tanda 'ᮀ' memberikan bunyi akhir?", options: ["-r","-ng","-n","-m"], answer: 1 },
+      { q: "Rarangkén 'ᮁ' adalah?", options: ["panyecek","pangwisad","panyuku","panolong"], answer: 1 }
+    ]
+  },
+  {
+    day: 6,
+    title: "Membaca Kata & Kalimat",
+    desc: "Latihan membaca kombinasi aksara dalam kata dan kalimat pendek",
+    project: "Baca dan terjemahkan 3 kalimat aksara Sunda",
+    chars: [
+      { sunda: "ᮞᮥᮔ᮪ᮓ", latin: "Sunda" }, { sunda: "ᮘᮔ᮪ᮓᮥᮀ", latin: "Bandung" },
+      { sunda: "ᮝᮜᮨᮛ", latin: "Walera" }, { sunda: "ᮊᮤᮒ", latin: "Kita" }
+    ],
+    quiz: [
+      { q: "'ᮞᮥᮔ᮪ᮓ' dibaca?", options: ["Sanda","Sunda","Sinda","Senda"], answer: 1 },
+      { q: "'ᮘᮔ᮪ᮓᮥᮀ' adalah kata?", options: ["Bandeng","Banding","Bandung","Bandang"], answer: 2 },
+      { q: "'ᮊᮤᮒ' dibaca?", options: ["Kuta","Kata","Kota","Kita"], answer: 3 }
+    ]
+  },
+  {
+    day: 7,
+    title: "Proyek Akhir: Menulis Paragraf",
+    desc: "Gabungkan semua yang dipelajari — tulis paragraf pendek dalam aksara Sunda",
+    project: "Tulis perkenalan diri 3 kalimat dalam aksara Sunda lengkap",
+    chars: [
+      { sunda: "ᮃᮘ᮪ᮓᮤ", latin: "Abdi" }, { sunda: "ᮒᮤᮞᮃ", latin: "Tiasa" },
+      { sunda: "ᮙᮎ", latin: "Maca" }, { sunda: "ᮔᮥᮜᮤᮞ᮪", latin: "Nulis" }
+    ],
+    quiz: [
+      { q: "'ᮃᮘ᮪ᮓᮤ' artinya?", options: ["Kamu","Saya","Dia","Mereka"], answer: 1 },
+      { q: "'ᮙᮎ' berarti?", options: ["Menulis","Membaca","Berbicara","Mendengar"], answer: 1 },
+      { q: "'ᮔᮥᮜᮤᮞ᮪' berarti?", options: ["Membaca","Berjalan","Menulis","Bermain"], answer: 2 }
+    ]
+  }
+];
+
+// ===== STATE =====
+let currentView = 'roadmap';
+let currentDay = 0;
+let currentQuizDay = 0;
+let quizIndex = 0;
+let quizScore = 0;
+let progressData = [];
+
+// ===== ELEMENT SDK INIT (Optional - untuk Canva integration) =====
+if (window.elementSdk) {
+  window.elementSdk.init({
+    defaultConfig,
+    onConfigChange: async (config) => {
+      document.getElementById('main-title').textContent = config.main_title || defaultConfig.main_title;
+      document.getElementById('subtitle').textContent = config.subtitle || defaultConfig.subtitle;
+    },
+    mapToCapabilities: (config) => ({
+      recolorables: [],
+      borderables: [],
+      fontEditable: undefined,
+      fontSizeable: undefined
+    }),
+    mapToEditPanelValues: (config) => new Map([
+      ["main_title", config.main_title || defaultConfig.main_title],
+      ["subtitle", config.subtitle || defaultConfig.subtitle]
+    ])
+  });
+}
+
+// ===== CONFIG =====
+const defaultConfig = {
+  main_title: "Belajar Aksara Sunda",
+  subtitle: "Roadmap 7 Hari — Dari Nol Sampai Bisa"
+};
+
+// ===== DATA SDK INIT (Optional - untuk Canva integration) =====
+const dataHandler = {
+  onDataChanged(data) {
+    progressData = data;
+    updateProgressUI();
+  }
+};
+
+if (window.dataSdk) {
+  (async () => {
+    const r = await window.dataSdk.init(dataHandler);
+    if (!r.isOk) console.error("Data SDK init failed");
+  })();
+}
+
+function updateProgressUI() {
+  const completed = progressData.filter(d => d.project_completed).length;
+  document.getElementById('progress-text').textContent = `${completed}/7 Hari Selesai`;
+  renderRoadmap();
+}
+
+// ===== VIEWS =====
+function showView(view) {
+  currentView = view;
+  ['roadmap','learn','quiz'].forEach(v => {
+    document.getElementById(`view-${v}`).classList.toggle('hidden', v !== view);
+    const tab = document.getElementById(`tab-${v}`);
+    tab.classList.toggle('tab-active', v === view);
+    tab.classList.toggle('text-bark-600', v !== view);
+  });
+}
+
+// ===== ROADMAP =====
+function renderRoadmap() {
+  const grid = document.getElementById('roadmap-grid');
+  grid.innerHTML = DAYS.map((day, i) => {
+    const completed = progressData.find(d => d.day === day.day && d.project_completed);
+    return `
+    <div class="day-card bg-white rounded-2xl p-5 border border-bark-200 card-glow cursor-pointer fade-in" style="animation-delay:${i*80}ms" onclick="openDay(${i})">
+      <div class="flex items-start justify-between mb-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-full ${completed ? 'bg-forest-600' : 'bg-bark-200'} flex items-center justify-center text-white font-700 text-sm">
+            ${completed ? '✓' : day.day}
+          </div>
+          <div>
+            <h3 class="font-heading font-700 text-lg">Hari ${day.day}</h3>
+            <p class="text-bark-600 text-sm">${day.title}</p>
+          </div>
+        </div>
+        <i data-lucide="chevron-right" style="width:20px;height:20px;" class="text-bark-400"></i>
+      </div>
+      <p class="text-bark-600 text-sm mb-3">${day.desc}</p>
+      <div class="bg-bark-50 rounded-lg p-3 border border-bark-100">
+        <p class="text-xs font-600 text-forest-800 flex items-center gap-1"><i data-lucide="code" style="width:14px;height:14px;"></i> Proyek: ${day.project}</p>
+      </div>
+    </div>`;
+  }).join('');
+  lucide.createIcons();
+}
+
+function openDay(i) {
+  currentDay = i;
+  showView('learn');
+  renderLearn(i);
+}
+
+// ===== LEARN =====
+function renderLearn(i) {
+  const day = DAYS[i];
+  const container = document.getElementById('learn-content');
+  container.innerHTML = `
+    <button onclick="showView('roadmap')" class="btn-secondary flex items-center gap-1 text-sm font-600 mb-4 hover:underline"><i data-lucide="arrow-left" style="width:16px;height:16px;"></i> Kembali</button>
+    <div class="bg-white learn-card rounded-2xl p-6 border border-bark-200 mb-6 slide-up">
+      <h2 class="font-heading font-700 text-2xl mb-1">Hari ${day.day}: ${day.title}</h2>
+      <p class="text-bark-600 mb-6">${day.desc}</p>
+      <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4 mb-6">
+        ${day.chars.map(c => `
+          <div class="bg-bark-50 rounded-xl p-4 text-center border border-bark-100 hover:border-forest-600 transition-colors">
+            <div class="aksara-char mb-2">${c.sunda}</div>
+            <div class="text-sm font-600 text-forest-800">${c.latin}</div>
+          </div>
+        `).join('')}
+      </div>
+      <div class="bg-forest-50 border border-forest-200 rounded-xl p-4 mb-4">
+        <h3 class="font-700 text-forest-800 flex items-center gap-2 mb-2"><i data-lucide="target" style="width:18px;height:18px;"></i> Proyek Hari Ini</h3>
+        <p class="text-forest-700">${day.project}</p>
+      </div>
+      <div class="flex gap-3 flex-wrap">
+        <button onclick="startQuiz(${i})" class="btn-primary bg-forest-800 text-white px-5 py-2.5 rounded-xl font-600 hover:bg-forest-700 transition-colors flex items-center gap-2">
+          <i data-lucide="brain" style="width:18px;height:18px;"></i> Mulai Kuis
+        </button>
+        <button onclick="markComplete(${day.day})" class="btn-primary bg-forest-600 text-white px-5 py-2.5 rounded-xl font-600 hover:bg-forest-700 transition-colors flex items-center gap-2">
+          <i data-lucide="check-circle" style="width:18px;height:18px;"></i> Tandai Selesai
+        </button>
+      </div>
+    </div>`;
+  lucide.createIcons();
+}
+
+// ===== QUIZ =====
+function startQuiz(dayIdx) {
+  currentQuizDay = dayIdx;
+  quizIndex = 0;
+  quizScore = 0;
+  showView('quiz');
+  renderQuiz();
+}
+
+function renderQuiz() {
+  const day = DAYS[currentQuizDay];
+  const container = document.getElementById('quiz-content');
+  if (quizIndex >= day.quiz.length) {
+    const pct = Math.round((quizScore / day.quiz.length) * 100);
+    container.innerHTML = `
+      <div class="bg-white rounded-2xl p-8 border border-bark-200 text-center slide-up">
+        <div class="text-5xl mb-4">${pct >= 70 ? '🎉' : '💪'}</div>
+        <h2 class="font-heading font-700 text-2xl mb-2">Kuis Selesai!</h2>
+        <p class="text-bark-600 mb-2">Skor: ${quizScore}/${day.quiz.length} (${pct}%)</p>
+        <p class="text-sm text-bark-500 mb-6">${pct >= 70 ? 'Hebat! Kamu sudah menguasai materi hari ini.' : 'Terus berlatih, kamu pasti bisa!'}</p>
+        <div class="flex gap-3 justify-center flex-wrap">
+          <button onclick="startQuiz(${currentQuizDay})" class="btn-primary bg-forest-800 text-white px-5 py-2.5 rounded-xl font-600">Ulangi Kuis</button>
+          <button onclick="showView('roadmap')" class="bg-bark-200 px-5 py-2.5 rounded-xl font-600">Kembali</button>
+        </div>
+      </div>`;
+    saveQuizScore(day.day, quizScore);
+    return;
+  }
+  const q = day.quiz[quizIndex];
+  container.innerHTML = `
+    <div class="bg-white rounded-2xl p-6 border border-bark-200 slide-up">
+      <div class="flex items-center justify-between mb-4">
+        <span class="text-sm font-600 text-bark-500">Hari ${day.day} — Pertanyaan ${quizIndex+1}/${day.quiz.length}</span>
+        <span class="bg-forest-100 text-forest-800 text-xs font-600 px-3 py-1 rounded-full">Skor: ${quizScore}</span>
+      </div>
+      <h3 class="font-heading font-700 text-xl mb-5">${q.q}</h3>
+      <div class="grid gap-3" id="quiz-options">
+        ${q.options.map((opt, oi) => `
+          <button onclick="answerQuiz(${oi}, ${q.answer})" class="quiz-option text-left p-4 rounded-xl border-2 border-bark-200 font-600 hover:border-forest-600 text-lg">${opt}</button>
+        `).join('')}
+      </div>
+    </div>`;
+  lucide.createIcons();
+}
+
+function answerQuiz(selected, correct) {
+  const options = document.querySelectorAll('#quiz-options button');
+  options.forEach((btn, i) => {
+    btn.disabled = true;
+    btn.onclick = null;
+    if (i === correct) btn.classList.add('correct');
+    if (i === selected && selected !== correct) btn.classList.add('incorrect');
+  });
+  if (selected === correct) quizScore++;
+  setTimeout(() => { quizIndex++; renderQuiz(); }, 1000);
+}
+
+async function saveQuizScore(day, score) {
+  if (!window.dataSdk) return;
+  const existing = progressData.find(d => d.day === day);
+  if (existing) {
+    await window.dataSdk.update({ ...existing, quiz_score: score });
+  } else {
+    if (progressData.length >= 999) { showToast("Batas penyimpanan tercapai"); return; }
+    await window.dataSdk.create({ day, project_completed: false, quiz_score: score, completed_at: "" });
+  }
+}
+
+async function markComplete(day) {
+  if (!window.dataSdk) { showToast("Proyek ditandai selesai (local)"); return; }
+  const existing = progressData.find(d => d.day === day);
+  if (existing) {
+    if (existing.project_completed) { showToast("Sudah ditandai selesai ✓"); return; }
+    const r = await window.dataSdk.update({ ...existing, project_completed: true, completed_at: new Date().toISOString() });
+    if (r.isOk) showToast("Hari " + day + " selesai! 🎉");
+  } else {
+    if (progressData.length >= 999) { showToast("Batas penyimpanan tercapai"); return; }
+    const r = await window.dataSdk.create({ day, project_completed: true, quiz_score: 0, completed_at: new Date().toISOString() });
+    if (r.isOk) showToast("Hari " + day + " selesai! 🎉");
+  }
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.remove('hidden');
+  setTimeout(() => t.classList.add('hidden'), 2500);
+}
+
+// Initial render
+renderRoadmap();
+lucide.createIcons();
+</script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a0b7012e863b5cb5',t:'MTc4MTQxNTY3Mi4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
